@@ -9,6 +9,10 @@
 </p>
 
 <p align="center">
+  <a href="https://josuedcpy-boop.github.io/typing-quest/"><b>▶ Play now in your browser</b></a>
+</p>
+
+<p align="center">
   <b>One HTML file · No install · No accounts · No server</b>
 </p>
 
@@ -27,7 +31,9 @@
 
 ## Quick start
 
-**Play on your computer**
+**Play online:** open **https://josuedcpy-boop.github.io/typing-quest/** and share that link with your class.
+
+**Play on your computer (works offline)**
 
 1. Download this repository (green **Code** button → **Download ZIP**) and unzip it, or clone it:
    ```bash
@@ -35,9 +41,11 @@
    ```
 2. Double-click `index.html`. It opens in your browser and you can play right away.
 
-**Share a link with your class (GitHub Pages, free)**
+**Host your own copy (GitHub Pages, free)**
 
-1. In this repository on GitHub, go to **Settings → Pages**.
+If you fork this repository and want your own link:
+
+1. In your copy on GitHub, go to **Settings → Pages**.
 2. Under **Build and deployment**, choose **Deploy from a branch**, pick `main` and `/ (root)`, and click **Save**.
 3. After a minute or two the game is live at `https://<your-username>.github.io/typing-quest/`.
 
