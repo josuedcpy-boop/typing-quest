@@ -31,7 +31,7 @@
 
 1. Download this repository (green **Code** button → **Download ZIP**) and unzip it, or clone it:
    ```bash
-   git clone https://github.com/<your-username>/typing-quest.git
+   git clone https://github.com/josuedcpy-boop/typing-quest.git
    ```
 2. Double-click `index.html`. It opens in your browser and you can play right away.
 
