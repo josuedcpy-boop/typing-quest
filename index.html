@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Typing Quest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #EEF3FA;
+  --grid: #D3DFEF;
+  --ink: #1B2A4A;
+  --ink-soft: #4F607F;
+  --card: #FFFFFF;
+  --marker: #FFC93C;
+  --hit: #E5484D;
+  --good: #23864A;
+  --case: #C46A00;
+  --sky: #2F6FED;
+  --shadow: #1B2A4A;
+  --hp-back: #DCE4F0;
+  color-scheme: light;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14203A; --grid: #1F2F52; --ink: #E8EEF8; --ink-soft: #A7B6D3;
+    --card: #1C2B4B; --marker: #FFC93C; --hit: #FF6B6F; --good: #4CC77E;
+    --case: #FFA94D; --sky: #7FA8FF; --shadow: #050B18; --hp-back: #2A3B60;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14203A; --grid: #1F2F52; --ink: #E8EEF8; --ink-soft: #A7B6D3;
+  --card: #1C2B4B; --marker: #FFC93C; --hit: #FF6B6F; --good: #4CC77E;
+  --case: #FFA94D; --sky: #7FA8FF; --shadow: #050B18; --hp-back: #2A3B60;
+  color-scheme: dark;
+}
+*, *::before, *::after { box-sizing: inherit; }
+html { height: 100%; scroll-padding-top: env(safe-area-inset-top, 0px); }
+body {
+  margin: 0; min-height: 100%;
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  color: var(--ink);
+  font-family: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  font-size: 1rem; line-height: 1.5;
+}
+h1, h2, .display { font-family: "Baloo 2", "Comic Sans MS", system-ui, sans-serif; line-height: 1.1; margin: 0; }
+button {
+  font-family: "Baloo 2", system-ui, sans-serif; font-weight: 700; font-size: 1.15rem;
+  color: var(--ink); background: var(--card);
+  border: 3px solid var(--ink); border-radius: 14px;
+  padding: .55rem 1.2rem; cursor: pointer;
+  box-shadow: 0 4px 0 var(--shadow);
+  transition: transform .08s, box-shadow .08s;
+}
+button:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--shadow); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+button.primary { background: var(--marker); color: #1B2A4A; }
+
+.wrap { max-width: 920px; margin: 0 auto; padding: 1rem; }
+.hidden { display: none !important; }
+
+/* Start screen */
+#start { text-align: center; padding-top: 2rem; }
+#start h1 { font-size: clamp(2.6rem, 9vw, 4.5rem); font-weight: 800; letter-spacing: -0.01em; }
+#start h1 span { display: inline-block; background: var(--marker); color: #1B2A4A; padding: 0 .4em; border: 3px solid var(--ink); border-radius: 12px; transform: rotate(-2deg); box-shadow: 0 5px 0 var(--shadow); }
+#start .tagline { color: var(--ink-soft); font-size: 1.15rem; margin: 1rem auto 2rem; max-width: 34ch; }
+.grades { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+.modes { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin-bottom: .6rem; }
+.mode-btn { font-size: 1.15rem; padding: .45rem 1rem; min-width: 150px; line-height: 1.2; }
+.mode-btn span { display: block; font-family: "Atkinson Hyperlegible", sans-serif; font-weight: 400; font-size: .82rem; color: var(--ink-soft); }
+.mode-btn[aria-pressed="true"] { background: var(--sky); color: #fff; }
+.mode-btn[aria-pressed="true"] span { color: rgba(255,255,255,.85); }
+.pick-grade { color: var(--ink-soft); margin: .2rem 0 1rem; }
+.session { display: inline-flex; align-items: center; gap: .5rem; font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1.1rem; margin-top: .4rem; }
+.session select { font: inherit; font-family: "Atkinson Hyperlegible", sans-serif; font-weight: 700; font-size: 1rem; color: var(--ink); background: var(--card); border: 3px solid var(--ink); border-radius: 10px; padding: .25rem .5rem; }
+#sessionLabel.low { background: var(--hit); color: #fff; border-color: var(--hit); }
+.grade-btn { width: min(260px, 100%); padding: 1.2rem 1rem; text-align: center; }
+.grade-btn .big { display: block; font-size: 2.2rem; line-height: 1; }
+.grade-btn .small { display: block; font-family: "Atkinson Hyperlegible", sans-serif; font-weight: 400; font-size: .95rem; color: var(--ink-soft); margin-top: .35rem; }
+.rules { margin: 2.2rem auto 0; max-width: 520px; text-align: left; background: var(--card); border: 3px solid var(--ink); border-radius: 16px; padding: 1rem 1.25rem; }
+.rules h2 { font-size: 1.35rem; margin-bottom: .4rem; }
+.rules p { margin: .35rem 0; }
+.swatch { font-weight: 700; padding: 0 .3em; border-radius: 4px; }
+
+/* HUD */
+.hud { display: flex; justify-content: space-between; align-items: center; gap: .75rem; flex-wrap: wrap; margin-bottom: .75rem; }
+.hud .stage { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.4rem; }
+.hud .stage small { font-weight: 500; color: var(--ink-soft); font-size: 1rem; margin-left: .4rem; }
+.hud .right { display: flex; gap: .6rem; align-items: center; }
+.pill { background: var(--card); border: 2px solid var(--ink); border-radius: 999px; padding: .15rem .8rem; font-weight: 700; }
+.hud button { font-size: 1rem; padding: .25rem .8rem; box-shadow: 0 3px 0 var(--shadow); }
+
+/* Arena */
+.arena {
+  position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: .5rem;
+  background: var(--card); border: 3px solid var(--ink); border-radius: 20px;
+  padding: 1rem 1rem 1.1rem; min-height: 300px; overflow: hidden;
+}
+.vs { font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.6rem; color: var(--ink-soft); align-self: center; }
+.fighter { display: flex; flex-direction: column; align-items: center; gap: .45rem; min-width: 0; }
+.name { font-family: "Baloo 2", sans-serif; font-weight: 700; font-size: 1.15rem; text-align: center; }
+.boss-tag { display: inline-block; background: var(--hit); color: #fff; border-radius: 6px; padding: 0 .4em; font-size: .85rem; margin-left: .3rem; vertical-align: middle; }
+.sprite {
+  width: clamp(110px, 26vw, 190px); aspect-ratio: 1;
+  border: 3px dashed var(--ink-soft); border-radius: 16px;
+  display: grid; place-items: center; text-align: center;
+  font-family: "Baloo 2", sans-serif; font-weight: 700; color: var(--ink-soft); font-size: .95rem; padding: .4rem;
+  background: var(--paper);
+}
+.sprite.has-img { border: none; background: transparent; padding: 0; }
+.sprite img { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; display: block; filter: drop-shadow(0 4px 0 rgba(0,0,0,.18)); }
+.sprite[data-flip="1"] img { transform: scaleX(-1); }
+.sprite.boss { width: clamp(150px, 36vw, 290px); border-color: var(--hit); color: var(--hit); }
+.knocked .sprite img { opacity: .7; transition: opacity .5s; }
+.bar { width: 100%; max-width: 220px; height: 16px; background: var(--hp-back); border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; }
+.bar > div { height: 100%; width: 100%; transition: width .25s; }
+.bar.hp > div { background: var(--good); }
+.bar.ehp > div { background: var(--hit); }
+.bar.timer { height: 10px; border-width: 2px; }
+.bar.timer > div { background: var(--marker); transition: none; }
+.hp-text { font-size: .9rem; color: var(--ink-soft); margin-top: -.2rem; }
+.timer-label { font-size: .85rem; color: var(--ink-soft); margin-top: -.25rem; }
+.bar.timer.charge { height: 14px; border-color: var(--hit); }
+.bar.timer.charge > div { background: var(--hit); }
+.bar.timer.charge + .timer-label { color: var(--hit); font-weight: 700; }
+.sprite.charging img { animation: charging .8s ease-in-out infinite; }
+@keyframes charging { 50% { filter: drop-shadow(0 0 14px var(--hit)) brightness(1.15); } }
+@media (prefers-reduced-motion: reduce) { .sprite.charging img { animation: none; filter: drop-shadow(0 0 10px var(--hit)); } }
+
+.float {
+  position: absolute; font-family: "Baloo 2", sans-serif; font-weight: 800; font-size: 1.9rem;
+  pointer-events: none; animation: rise 1s ease-out forwards; white-space: nowrap;
+  -webkit-text-stroke: 1px var(--ink);
+}
+.float.dmg { color: var(--marker); }
+.float.crit { color: var(--marker); font-size: 2.3rem; }
+.float.hurt { color: var(--hit); }
+.float.heal { color: var(--good); }
+@keyframes rise { from { opacity: 1; transform: translate(-50%, 0) scale(1); } to { opacity: 0; transform: translate(-50%, -70px) scale(1.15); } }
+.shake { animation: shake .35s; }
+@keyframes shake { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(8px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+.lunge-r { animation: lungeR .3s; }
+.lunge-l { animation: lungeL .3s; }
+@keyframes lungeR { 50% { transform: translateX(26px); } }
+@keyframes lungeL { 50% { transform: translateX(-26px); } }
+.defeated { opacity: .25; transform: scale(.85) rotate(-8deg); transition: all .5s; }
+
+/* Prompt */
+.prompt-card {
+  margin-top: 1rem; background: var(--card); border: 3px solid var(--ink); border-radius: 18px;
+  padding: 1rem 1.2rem 1.1rem; box-shadow: 0 6px 0 var(--shadow);
+}
+.prompt-kind { font-size: .95rem; color: var(--ink-soft); margin-bottom: .35rem; }
+#prompt {
+  font-size: clamp(1.45rem, 4.6vw, 2.2rem); line-height: 1.45; font-weight: 700;
+  word-break: break-word; min-height: 1.5em; letter-spacing: .01em;
+}
+#prompt span { border-bottom: 3px solid transparent; }
+#prompt .ok { color: var(--good); }
+#prompt .cased { color: var(--case); }
+#prompt .bad { color: #fff; background: var(--hit); border-radius: 3px; }
+#prompt .cur { border-bottom-color: var(--sky); }
+#prompt .todo { color: var(--ink); }
+#prompt .typed { color: var(--sky); }
+#typer {
+  width: 100%; margin-top: .8rem; font: inherit; font-size: 1.3rem;
+  padding: .6rem .9rem; border: 3px solid var(--ink); border-radius: 12px;
+  background: var(--paper); color: var(--ink);
+}
+.feedback { min-height: 1.6em; margin-top: .5rem; font-weight: 700; font-size: 1.05rem; }
+.feedback.good { color: var(--good); } .feedback.case { color: var(--case); } .feedback.bad { color: var(--hit); }
+.legend { margin-top: .6rem; font-size: .9rem; color: var(--ink-soft); }
+
+.stats { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1rem; }
+.stats .pill { font-weight: 400; } .stats b { font-weight: 700; }
+
+/* Overlay */
+.overlay {
+  position: fixed; inset: 0; background: rgba(15, 25, 45, .55); display: grid; place-items: center; padding: 1rem; z-index: 20;
+}
+.panel {
+  background: var(--card); border: 3px solid var(--ink); border-radius: 20px; padding: 1.5rem; max-width: 440px; width: 100%;
+  text-align: center; box-shadow: 0 8px 0 var(--shadow);
+}
+.panel h2 { font-size: 2.2rem; font-weight: 800; }
+.panel p { color: var(--ink-soft); }
+.panel .grid { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin: 1rem 0 1.3rem; text-align: left; }
+.panel .grid div { background: var(--paper); border-radius: 10px; padding: .45rem .7rem; }
+.panel .grid b { display: block; font-family: "Baloo 2", sans-serif; font-size: 1.5rem; color: var(--ink); line-height: 1.1; }
+.panel .btns { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap; }
+.name-entry { background: var(--paper); border: 3px dashed var(--marker); border-radius: 14px; padding: .7rem .8rem; margin: -.3rem 0 1.2rem; text-align: left; font-weight: 700; }
+.name-entry.saved { border-style: solid; border-color: var(--good); color: var(--good); text-align: center; }
+.name-row { display: flex; gap: .5rem; margin-top: .4rem; }
+.name-row input { flex: 1; min-width: 0; font: inherit; font-size: 1.1rem; padding: .4rem .7rem; border: 3px solid var(--ink); border-radius: 10px; background: var(--card); color: var(--ink); }
+.name-row button { font-size: 1rem; padding: .3rem .8rem; }
+
+@media (max-width: 560px) {
+  .arena { min-height: 210px; padding: .75rem; }
+  .vs { font-size: 1.2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shake, .lunge-r, .lunge-l { animation: none; }
+  .float { animation-duration: .01s; animation-delay: .8s; }
+}
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<main id="start" class="wrap">
+  <h1 class="display"><span>Typing Quest</span></h1>
+  <p class="tagline">Type fast to attack. Type it exactly right for extra damage.</p>
+  <div class="modes" role="group" aria-label="Difficulty">
+    <button type="button" class="mode-btn" data-mode="easy" aria-pressed="false">Easy<span>More time, mistakes shown</span></button>
+    <button type="button" class="mode-btn" data-mode="normal" aria-pressed="true">Normal<span>Mistakes hidden</span></button>
+    <button type="button" class="mode-btn" data-mode="challenge" aria-pressed="false">Challenge<span>Less time, mistakes hidden</span></button>
+  </div>
+  <label class="session">Play time
+    <select id="sessionSel">
+      <option value="1">1 minute (words only)</option>
+      <option value="3">3 minutes</option>
+      <option value="5">5 minutes</option>
+      <option value="10">10 minutes</option>
+      <option value="15">15 minutes</option>
+      <option value="20">20 minutes</option>
+      <option value="30">30 minutes</option>
+      <option value="0">No limit</option>
+    </select>
+  </label>
+  <p class="pick-grade">Then pick your grade to start.</p>
+  <div class="grades">
+    <button class="grade-btn primary" data-grade="5"><span class="big">5th Grade</span><span class="small" id="best5">Best: none yet</span></button>
+    <button class="grade-btn primary" data-grade="7"><span class="big">7th Grade</span><span class="small" id="best7">Best: none yet</span></button>
+  </div>
+  <section class="rules">
+    <h2>How to play</h2>
+    <p>Type the word or sentence you see. When it matches, you attack.</p>
+    <p>Capital letters don’t have to match, but if they do, you land a <b>critical hit</b> for 1.5× damage.</p>
+    <p>Watch the yellow timer. If it runs out, the enemy attacks you, and you keep working on the same word or sentence.</p>
+    <p>When the play time runs out, the game ends and shows your results. The 1 minute round uses only single words.</p>
+    <p>Beat 4 enemies to face the boss. Bosses mostly use long sentences.</p>
+    <p>Bosses can charge a big attack, and the yellow bar turns red. Type 3 hard sentences before it runs out to interrupt it (hard words in Easy).</p>
+    <p>In Normal and Challenge, mistakes aren’t shown while you type. If you finish with a mistake, you type the whole word or sentence again.</p>
+    <p>In Easy, colors show while you type: <span class="swatch" style="color:var(--good)">green</span> is perfect, <span class="swatch" style="color:var(--case)">orange</span> is the right letter with the wrong capital, <span class="swatch" style="background:var(--hit);color:#fff">red</span> is a mistake.</p>
+  </section>
+</main>
+
+<!-- GAME SCREEN -->
+<main id="game" class="wrap hidden">
+  <div class="hud">
+    <div class="stage" id="stageLabel">Stage 1 <small>Enemy 1 of 4</small></div>
+    <div class="right">
+      <span class="pill" id="sessionLabel">Time left 10:00</span>
+      <span class="pill" id="modeLabel">Normal</span>
+      <span class="pill" id="scoreLabel">Score 0</span>
+      <button id="pauseBtn" type="button">Pause</button>
+    </div>
+  </div>
+
+  <section class="arena" id="arena">
+    <div class="fighter" id="playerBox">
+      <div class="sprite" id="playerSprite">Player</div>
+      <div class="name">You</div>
+      <div class="bar hp"><div id="playerHp"></div></div>
+      <div class="hp-text" id="playerHpText">100 / 100</div>
+    </div>
+    <div class="vs">vs</div>
+    <div class="fighter" id="enemyBox">
+      <div class="sprite" id="enemySprite">Enemy</div>
+      <div class="name" id="enemyName">Enemy</div>
+      <div class="bar ehp"><div id="enemyHp"></div></div>
+      <div class="hp-text" id="enemyHpText">0 / 0</div>
+      <div class="bar timer" id="timerBarWrap"><div id="timerBar"></div></div>
+      <div class="timer-label" id="timerLabel">Time until enemy attacks</div>
+    </div>
+  </section>
+
+  <section class="prompt-card">
+    <div class="prompt-kind" id="promptKind">Type this word</div>
+    <div id="prompt" aria-live="polite"></div>
+    <input id="typer" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Type the text shown above">
+    <div class="feedback" id="feedback" role="status"></div>
+  </section>
+
+  <div class="stats">
+    <span class="pill">Speed <b id="wpmLabel">0</b> WPM</span>
+    <span class="pill">Accuracy <b id="accLabel">100%</b></span>
+    <span class="pill">Critical hits <b id="critLabel">0</b></span>
+  </div>
+</main>
+
+<!-- OVERLAY -->
+<div class="overlay hidden" id="overlay">
+  <div class="panel" id="panel"></div>
+</div>
+
+<script>
+/* =========================================================
+   ASSETS — each character has poses. Only "idle" is required;
+   other poses (attack, hurt, down, win) are used when present.
+   flip: true mirrors the image so it faces the player.
+   ========================================================= */
+const IMG = {
+  "player": {
+    "idle": "assets/sprites/player-idle.webp",
+    "attack": "assets/sprites/player-attack.webp",
+    "hurt": "assets/sprites/player-hurt.webp",
+    "down": "assets/sprites/player-down.webp",
+    "win": "assets/sprites/player-win.webp"
+  },
+  "slime": {
+    "idle": "assets/sprites/slime-idle.webp",
+    "hurt": "assets/sprites/slime-hurt.webp",
+    "down": "assets/sprites/slime-down.webp"
+  },
+  "goblin": {
+    "idle": "assets/sprites/goblin-idle.webp",
+    "attack": "assets/sprites/goblin-attack.webp",
+    "hurt": "assets/sprites/goblin-hurt.webp",
+    "down": "assets/sprites/goblin-down.webp"
+  },
+  "imp": {
+    "idle": "assets/sprites/imp-idle.webp"
+  },
+  "swarm": {
+    "idle": "assets/sprites/swarm-idle.webp"
+  },
+  "wizard": {
+    "idle": "assets/sprites/wizard-idle.webp"
+  },
+  "wraith": {
+    "idle": "assets/sprites/wraith-idle.webp"
+  },
+  "hydra": {
+    "idle": "assets/sprites/hydra-idle.webp"
+  },
+  "dragon": {
+    "idle": "assets/sprites/dragon-idle.webp"
+  }
+};
+const ASSETS = {
+  player: { name: "You", frames: IMG.player },
+  enemies: [
+    { name: "Syntax Slime",  frames: IMG.slime },
+    { name: "Quill Goblin",  frames: IMG.goblin, flip: true },
+    { name: "Letter Swarm",  frames: IMG.swarm },
+    { name: "Feather Imp",   frames: IMG.imp }
+  ],
+  bosses: [
+    { name: "Grammortalia Wizard", frames: IMG.wizard, flip: true },
+    { name: "Question Wraith",     frames: IMG.wraith },
+    { name: "Symbol Hydra",        frames: IMG.hydra },
+    { name: "Keyboard Dragon",     frames: IMG.dragon }
+  ]
+};
+
+/* =========================================================
+   WORDS AND SENTENCES
+   ========================================================= */
+const CONTENT = {
+  5: {
+    words: ["apple","river","planet","jump","garden","basket","friend","pencil","castle","thunder","ocean","rocket","forest","puzzle","dragon","window","summer","winter","jungle","bridge","shadow","candle","monkey","pirate","silver","treasure","rabbit","school","circle","yellow","market","island","banana","helmet","sword","shield","magic","bubble","danger","travel","number","animal","flower","cookie","giant","quick","bright","happy","brave","strong","clever","quiet","heavy","little","puppy","kitten","spider","mirror","ladder","wagon"],
+    sentences: [
+      "The cat sat on the warm mat.",
+      "We went to the park after lunch.",
+      "My dog likes to chase the ball.",
+      "The sun is bright today.",
+      "I can read a book under the tree.",
+      "Sam found a shiny rock by the lake.",
+      "The rocket flew up into space.",
+      "Please pass me the red crayon.",
+      "A frog jumped into the pond.",
+      "Our class planted seeds in the garden.",
+      "The pirate buried his gold on an island.",
+      "Mia rode her bike to school.",
+      "The dragon slept in a dark cave.",
+      "We ate pizza on Friday night.",
+      "The brave knight held up his shield.",
+      "Birds sing early in the morning.",
+      "Ben drew a map of the castle.",
+      "The wind blew the leaves away.",
+      "My friend has a pet turtle.",
+      "The giant took one big step.",
+      "Tom and Ana built a snow fort.",
+      "The library opens at nine.",
+      "A rainbow came out after the storm.",
+      "The wizard waved his magic wand."
+    ]
+  },
+  7: {
+    words: ["adventure","ancient","boundary","calculate","character","dangerous","democracy","electric","enormous","evidence","fragment","geography","horizon","important","journey","knowledge","landscape","mysterious","navigate","observe","paragraph","quantity","rhythm","strategy","temperature","universe","volcano","whisper","analyze","courage","determine","environment","furious","hypothesis","illustrate","legendary","molecule","narrator","obstacle","persuade","resource","separate","technique","vocabulary","victory","warrior","necessary","beautiful","conscience","particular","schedule","definitely","experiment","civilization","atmosphere","magnificent","Mississippi","Wednesday","February","Shakespeare"],
+    sentences: [
+      "The ancient city was hidden deep inside the jungle.",
+      "Scientists observe the stars to learn about the universe.",
+      "Our team developed a clever strategy to win the game.",
+      "The volcano erupted, sending ash high into the sky.",
+      "Every good paragraph needs a strong topic sentence.",
+      "Courage is not the absence of fear, but acting anyway.",
+      "The explorers crossed the frozen river before sunrise.",
+      "Water boils at 100 degrees Celsius at sea level.",
+      "The Roman Empire built roads that stretched for miles.",
+      "She used evidence from the text to support her answer.",
+      "Thunder rumbled across the valley as the storm approached.",
+      "A good scientist always tests her hypothesis carefully.",
+      "The knight drew his sword and faced the mighty dragon.",
+      "Plants use sunlight to turn water and air into food.",
+      "Maria finished her science project on Wednesday night.",
+      "The narrator of the story kept an important secret.",
+      "Earth is the third planet from the Sun.",
+      "The Mississippi River flows south to the Gulf of Mexico.",
+      "History teaches us lessons about the choices people make.",
+      "After the long journey, the travelers finally saw home.",
+      "The detective noticed a tiny clue that everyone missed.",
+      "Practice every day, and your typing will improve quickly.",
+      "The legendary warrior protected the village for years.",
+      "Mount Everest is the tallest mountain above sea level."
+    ]
+  }
+};
+
+/* Hard prompts used to stop a boss charge attack.
+   Easy mode and the 1 minute round use hard words; Normal and Challenge use hard sentences. */
+const HARD = {
+  5: {
+    words: ["adventure","beautiful","butterfly","calendar","caterpillar","chocolate","different","dinosaur","enormous","February","favorite","important","library","mysterious","neighbor","necessary","surprise","tomorrow","vegetable","Wednesday","especially","temperature","telescope","invisible"],
+    sentences: [
+      "On Saturday, Maria and Jake explored the Grand Canyon with their family.",
+      "The enormous dinosaur skeleton stood in the middle of the museum.",
+      "Before the storm arrived, the farmer quickly gathered all of his chickens.",
+      "Our teacher, Mr. Lopez, read us a mysterious story about a lost treasure.",
+      "The butterfly landed gently on a bright yellow flower in the garden.",
+      "Every Wednesday, the library hosts a reading club for curious students.",
+      "Through the telescope, we could see the craters on the Moon.",
+      "The caterpillar ate three green leaves, then fell fast asleep.",
+      "In February, the lake froze so solid that we could skate across it.",
+      "My neighbor built a treehouse with two windows, a ladder, and a slide."
+    ]
+  },
+  7: {
+    words: ["onomatopoeia","conscientious","Mediterranean","rhythmically","acknowledgment","bureaucracy","silhouette","entrepreneur","exaggerate","mischievous","phenomenon","questionnaire","surveillance","miscellaneous","occasionally","perseverance","archaeologist","Massachusetts","Philadelphia","pneumonia","accommodate","embarrass","millennium","camouflage"],
+    sentences: [
+      "The archaeologist carefully brushed away centuries of dust from the ancient pottery.",
+      "Although the weather was terrible, the explorers continued their journey across the Arctic.",
+      "In 1776, representatives gathered in Philadelphia to sign the Declaration of Independence.",
+      "The mischievous raccoon knocked over three garbage cans, scattering trash everywhere.",
+      "Photosynthesis is the process plants use to convert sunlight, water, and carbon dioxide into energy.",
+      "Her perseverance paid off when she finally solved the complicated equation.",
+      "The Mediterranean Sea borders Europe, Africa, and Asia, connecting many cultures.",
+      "Despite the noise, the conscientious student finished her essay before the deadline.",
+      "A silhouette appeared in the doorway, and everyone in the room fell silent.",
+      "Scientists use telescopes, satellites, and computers to study distant galaxies."
+    ]
+  }
+};
+
+/* =========================================================
+   GAME SETTINGS
+   ========================================================= */
+const SETTINGS = {
+  5: { secPerChar: 1.15, baseSec: 3.5, enemyHp: 35, bossHp: 450, enemyHit: 9,  bossHit: 15 },
+  7: { secPerChar: 0.8,  baseSec: 2.5, enemyHp: 45, bossHp: 650, enemyHit: 11, bossHit: 18 }
+};
+const ENEMIES_PER_STAGE = 4;
+const PLAYER_MAX_HP = 100;
+const CRIT_MULT = 1.5;
+
+/* Difficulty modes: time = timer multiplier, hit = enemy damage, hp = enemy health,
+   speedUp/minSpeed = how much faster each stage gets, heal = health after a boss. */
+const DIFFS = {
+  easy:      { label: "Easy",      showMistakes: true,  chargeTime: 1.0,  time: 1.6,  hit: 0.6, hp: 0.8,  enemySentences: 0.1,  bossSentences: 0.6,  speedUp: 0.04, minSpeed: 0.8, heal: 40 },
+  normal:    { label: "Normal",    showMistakes: false, chargeTime: 0.9,  time: 1.0,  hit: 1.0, hp: 1.0,  enemySentences: 0.25, bossSentences: 0.8,  speedUp: 0.08, minSpeed: 0.6, heal: 25 },
+  challenge: { label: "Challenge", showMistakes: false, chargeTime: 0.85, time: 0.5,  hit: 1.3, hp: 1.15, enemySentences: 0.4,  bossSentences: 0.95, speedUp: 0.1,  minSpeed: 0.45, heal: 15 }
+};
+let difficulty = "normal";
+try { const d = localStorage.getItem("typingQuestMode"); if (d && DIFFS[d]) difficulty = d; } catch (e) {}
+
+/* =========================================================
+   HELPERS AND GAME STATE
+   $()   shortcut for document.getElementById
+   esc() escapes text before it goes into innerHTML
+   rand() picks a random item from an array
+   G     holds everything about the current game (null on the menu)
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+
+let G = null;           // game state
+let rafId = null;
+let lastFrame = 0;
+
+/* ---------- High scores (saved in localStorage) ---------- */
+function loadBest(grade) {
+  try { const v = localStorage.getItem(bestKey(grade)); return v ? JSON.parse(v) : null; }
+  catch (e) { return null; }
+}
+function saveBest(grade, data) {
+  try { localStorage.setItem(bestKey(grade), JSON.stringify(data)); } catch (e) {}
+}
+// High scores are kept separately for each grade, mode, and play time.
+function bestKey(grade) {
+  return "typingQuestBest" + grade + "_" + difficulty + "_" + sessionMinutes;
+}
+function sessionText() {
+  return sessionMinutes === 0 ? "no limit" : sessionMinutes === 1 ? "1 min words" : sessionMinutes + " min";
+}
+function showBests() {
+  [5, 7].forEach(g => {
+    const b = loadBest(g);
+    const m = DIFFS[difficulty].label + ", " + sessionText();
+    $("best" + g).textContent = b ? `Best on ${m}: ${b.score} points${b.name ? " by " + b.name : ""}, stage ${b.stage}` : `Best on ${m}: none yet`;
+  });
+}
+
+/* ---------- Character sprites and poses ---------- */
+let poseTimers = {};
+// Put a character in a sprite box. Falls back to a dashed box with the name if there is no image.
+function setSprite(el, def, isBoss) {
+  el.classList.toggle("boss", !!isBoss);
+  el.dataset.flip = def.flip ? "1" : "";
+  el._def = def;
+  clearTimeout(poseTimers[el.id]);
+  if (def.frames && def.frames.idle) {
+    el.classList.add("has-img");
+    el.innerHTML = "";
+    const i = document.createElement("img");
+    i.src = def.frames.idle; i.alt = def.name;
+    el.appendChild(i);
+  } else {
+    el.classList.remove("has-img");
+    el.textContent = def.name;
+  }
+}
+// Show a pose, then go back to idle after ms (omit ms to hold the pose).
+function pose(el, name, ms) {
+  const def = el._def; const img = el.querySelector("img");
+  if (!def || !img || !def.frames) return false;
+  const src = def.frames[name];
+  if (!src) return false;
+  clearTimeout(poseTimers[el.id]);
+  img.src = src;
+  if (ms) poseTimers[el.id] = setTimeout(() => { img.src = def.frames.idle; }, ms);
+  return true;
+}
+
+/* ---------- Choosing prompts ---------- */
+// Words get a random capital style so matching case actually matters.
+function styleWord(w) {
+  const r = Math.random();
+  if (r < 0.55) return w;                                      // as written
+  if (r < 0.9)  return w.charAt(0).toUpperCase() + w.slice(1);
+  return w.toUpperCase();
+}
+
+// Pick the next word or sentence, avoiding an immediate repeat.
+function pickPrompt() {
+  const c = CONTENT[G.grade];
+  const D = DIFFS[G.mode];
+  const sentenceChance = G.wordsOnly ? 0 : (G.isBoss ? D.bossSentences : D.enemySentences);
+  let text, kind;
+  let tries = 0;
+  do {
+    if (Math.random() < sentenceChance) { text = rand(c.sentences); kind = "sentence"; }
+    else { text = styleWord(rand(c.words)); kind = "word"; }
+    tries++;
+  } while (text === G.lastPrompt && tries < 10);
+  G.lastPrompt = text;
+  return { text, kind };
+}
+
+/* ---------- Starting a game and spawning enemies ---------- */
+function startGame(grade) {
+  G = {
+    grade, mode: difficulty, stage: 1, enemyIndex: 0, isBoss: false,
+    sessionLeft: sessionMinutes ? sessionMinutes * 60 : null,
+    wordsOnly: sessionMinutes === 1,
+    playerHp: PLAYER_MAX_HP, score: 0,
+    enemy: null, prompt: null, timeLeft: 0, timeMax: 0,
+    keysOk: 0, keysBad: 0, crits: 0, charsDone: 0, typingMs: 0, promptStart: 0,
+    prevValue: "", lastPrompt: "", busy: false, paused: false, over: false
+  };
+  $("start").classList.add("hidden");
+  $("game").classList.remove("hidden");
+  $("modeLabel").textContent = DIFFS[difficulty].label;
+  $("sessionLabel").classList.toggle("hidden", !sessionMinutes);
+  updateSessionLabel();
+  setSprite($("playerSprite"), ASSETS.player, false);
+  $("enemyBox").classList.remove("defeated");
+  spawnEnemy();
+  updateHud();
+  lastFrame = performance.now();
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(loop);
+  $("typer").focus();
+}
+
+function spawnEnemy() {
+  const s = SETTINGS[G.grade];
+  G.isBoss = G.enemyIndex >= ENEMIES_PER_STAGE;
+  const scale = 1 + (G.stage - 1) * 0.25;
+  let def;
+  if (G.isBoss) def = ASSETS.bosses[(G.stage - 1) % ASSETS.bosses.length];
+  else def = rand(ASSETS.enemies);
+  // Bosses mostly get sentences, which hit much harder than words, so they need far more health.
+  // In the words-only round, bosses get words, so their health is scaled down to match.
+  const wordsOnlyBoss = G.isBoss && G.wordsOnly ? 0.4 : 1;
+  const maxHp = Math.round((G.isBoss ? s.bossHp : s.enemyHp) * scale * DIFFS[G.mode].hp * wordsOnlyBoss);
+  G.enemy = { name: def.name, hp: maxHp, maxHp };
+  setSprite($("enemySprite"), def, G.isBoss);
+  $("enemyName").innerHTML = "";
+  $("enemyName").append(document.createTextNode(def.name));
+  if (G.isBoss) {
+    const t = document.createElement("span"); t.className = "boss-tag"; t.textContent = "Boss";
+    $("enemyName").appendChild(t);
+  }
+  $("enemyBox").classList.remove("defeated", "knocked");
+  G.charge = null;
+  G.chargeMarks = G.isBoss ? [0.7, 0.35] : [];   // boss charges when its health drops below 70% and 35%
+  setChargeUI(false);
+  updateHud();
+  newPrompt();
+}
+
+// Show a new prompt and set the enemy's attack timer based on its length.
+function newPrompt(keepTimer) {
+  const s = SETTINGS[G.grade];
+  // Normal/Challenge: the attack bar keeps going between prompts against the same enemy.
+  const leftFraction = (keepTimer && G.timeMax > 0) ? Math.max(0, G.timeLeft / G.timeMax) : 1;
+  G.prompt = pickPrompt();
+  const D = DIFFS[G.mode];
+  const speedUp = Math.max(D.minSpeed, 1 - (G.stage - 1) * D.speedUp);
+  G.timeMax = (s.baseSec + G.prompt.text.length * s.secPerChar) * speedUp * D.time * (G.isBoss ? 1.1 : 1);
+  G.timeLeft = G.timeMax * leftFraction;
+  showPrompt();
+}
+
+function showPrompt() {
+  G.prevValue = "";
+  G.promptStart = performance.now();
+  const t = $("typer");
+  t.value = "";
+  t.maxLength = G.prompt.text.length;
+  const k = G.prompt.kind;
+  $("promptKind").textContent = G.charge
+    ? `Hard ${k} ${G.charge.done + 1} of ${CHARGE_COUNT}: stop the charge attack!`
+    : (k === "sentence" ? "Type this sentence" : "Type this word");
+  renderPrompt("");
+}
+
+/* ---------- Typing ---------- */
+// Draw the prompt one letter per <span>, colored by what has been typed so far.
+function renderPrompt(typed) {
+  const text = G.prompt.text;
+  const box = $("prompt");
+  box.innerHTML = "";
+  for (let i = 0; i < text.length; i++) {
+    const sp = document.createElement("span");
+    const ch = text[i];
+    sp.textContent = ch;
+    if (i < typed.length && !DIFFS[G.mode].showMistakes) {
+      sp.className = "typed";
+    } else if (i < typed.length) {
+      const tc = typed[i];
+      if (tc === ch) sp.className = "ok";
+      else if (tc.toLowerCase() === ch.toLowerCase()) sp.className = "cased";
+      else sp.className = "bad";
+    } else {
+      sp.className = "todo" + (i === typed.length ? " cur" : "");
+    }
+    box.appendChild(sp);
+  }
+}
+
+// Runs on every keystroke in the text box: tracks accuracy and checks for a finished prompt.
+function onType() {
+  if (!G || G.busy || G.paused || G.over) return;
+  const t = $("typer");
+  const val = t.value;
+  const text = G.prompt.text;
+  // count new keystrokes for accuracy
+  if (val.length > G.prevValue.length && val.startsWith(G.prevValue)) {
+    for (let i = G.prevValue.length; i < val.length; i++) {
+      if (text[i] !== undefined && val[i].toLowerCase() === text[i].toLowerCase()) G.keysOk++;
+      else G.keysBad++;
+    }
+  }
+  G.prevValue = val;
+  renderPrompt(val);
+  const lastIdx = val.length - 1;
+  if (DIFFS[G.mode].showMistakes && lastIdx >= 0 && text[lastIdx] !== undefined && val[lastIdx].toLowerCase() !== text[lastIdx].toLowerCase()) {
+    setFeedback("Oops, fix the red letter.", "bad");
+  } else if (val.length) {
+    setFeedback("", "");
+  }
+  if (val.length === text.length && val.toLowerCase() === text.toLowerCase()) {
+    attack(val === text);
+  } else if (val.length === text.length && !DIFFS[G.mode].showMistakes) {
+    // Normal and Challenge: a finished attempt with a mistake has to be retyped from the start.
+    t.value = "";
+    G.prevValue = "";
+    renderPrompt("");
+    replayClass(document.querySelector(".prompt-card"), "shake");
+    setFeedback(G.prompt.kind === "sentence" ? "There was a mistake. Type the whole sentence again." : "There was a mistake. Type the whole word again.", "bad");
+  }
+  updateStats();
+}
+
+/* ---------- Visual feedback ---------- */
+function setFeedback(msg, cls) {
+  const f = $("feedback");
+  f.textContent = msg;
+  f.className = "feedback" + (cls ? " " + cls : "");
+}
+
+function floatText(targetEl, txt, cls) {
+  const arena = $("arena");
+  const a = arena.getBoundingClientRect();
+  const r = targetEl.getBoundingClientRect();
+  const el = document.createElement("div");
+  el.className = "float " + cls;
+  el.textContent = txt;
+  el.style.left = (r.left - a.left + r.width / 2) + "px";
+  el.style.top = (r.top - a.top + 10) + "px";
+  arena.appendChild(el);
+  setTimeout(() => el.remove(), 1100);
+}
+
+// Restart a CSS animation class (reading offsetWidth forces the browser to reset it).
+function replayClass(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth;
+  el.classList.add(cls);
+}
+
+/* ---------- Combat ---------- */
+// The player finished a prompt. exact = every capital letter matched (critical hit).
+function attack(exact) {
+  G.busy = true;
+  const text = G.prompt.text;
+  G.charsDone += text.length;
+  G.typingMs += performance.now() - G.promptStart;
+  let dmg = Math.round(8 + text.length * 1.5);
+  if (exact) { dmg = Math.round(dmg * CRIT_MULT); G.crits++; }
+  G.enemy.hp = Math.max(0, G.enemy.hp - dmg);
+  G.score += dmg + (exact ? 10 : 0);
+
+  pose($("playerSprite"), "attack", 380);
+  pose($("enemySprite"), "hurt", 380);
+  replayClass($("playerSprite"), "lunge-r");
+  replayClass($("enemySprite"), "shake");
+  floatText($("enemySprite"), exact ? `Critical! ${dmg}` : `${dmg}`, exact ? "crit" : "dmg");
+  if (exact) setFeedback(`Critical hit! Every capital letter matched. ${dmg} damage.`, "good");
+  else setFeedback(`Hit for ${dmg}. Match the capital letters for a critical hit.`, "case");
+
+  updateHud(); updateStats();
+
+  if (G.enemy.hp <= 0) {
+    setTimeout(enemyDefeated, 450);
+  } else {
+    setTimeout(() => { G.busy = false; afterHit(); }, 350);
+  }
+}
+
+function enemyDefeated() {
+  if (!G || G.over) return;
+  G.charge = null;
+  setChargeUI(false);
+  if (!pose($("enemySprite"), "down")) $("enemyBox").classList.add("defeated");
+  else $("enemyBox").classList.add("knocked");
+  G.score += G.isBoss ? 100 * G.stage : 20;
+  updateHud();
+  if (G.isBoss) {
+    setTimeout(stageCleared, 700);
+  } else {
+    setFeedback(`${G.enemy.name} defeated!`, "good");
+    setTimeout(() => { G.enemyIndex++; G.busy = false; spawnEnemy(); }, 900);
+  }
+}
+
+// The attack timer ran out.
+function enemyAttacks() {
+  const s = SETTINGS[G.grade];
+  const dmg = Math.max(1, Math.round(((G.isBoss ? s.bossHit : s.enemyHit) + (G.stage - 1) * 2) * DIFFS[G.mode].hit));
+  G.playerHp = Math.max(0, G.playerHp - dmg);
+  pose($("enemySprite"), "attack", 450);
+  pose($("playerSprite"), "hurt", 450);
+  replayClass($("enemySprite"), "lunge-l");
+  replayClass($("playerSprite"), "shake");
+  floatText($("playerSprite"), `-${dmg}`, "hurt");
+  setFeedback(`Too slow! ${G.enemy.name} hit you for ${dmg}.`, "bad");
+  updateHud();
+  if (G.playerHp <= 0) { gameOver(false); return; }
+  // Same word or sentence stays; only the enemy's attack bar resets.
+  G.timeLeft = G.timeMax;
+}
+
+/* ---------- Boss charge attacks ---------- */
+const CHARGE_COUNT = 3;
+function hardKind() { return (G.mode === "easy" || G.wordsOnly) ? "word" : "sentence"; }
+function pickHard(n) {
+  const kind = hardKind();
+  const pool = (kind === "word" ? HARD[G.grade].words : HARD[G.grade].sentences).slice();
+  const out = [];
+  while (out.length < n && pool.length) {
+    const t = pool.splice(Math.floor(Math.random() * pool.length), 1)[0];
+    out.push({ text: kind === "word" ? styleWord(t) : t, kind });
+  }
+  return out;
+}
+function promptSeconds(text) {
+  const s = SETTINGS[G.grade], D = DIFFS[G.mode];
+  const speedUp = Math.max(D.minSpeed, 1 - (G.stage - 1) * D.speedUp);
+  return (s.baseSec + text.length * s.secPerChar) * speedUp * D.time;
+}
+function maybeStartCharge() {
+  if (!G.isBoss || G.charge || !G.chargeMarks.length) return false;
+  const ratio = G.enemy.hp / G.enemy.maxHp;
+  let triggered = false;
+  while (G.chargeMarks.length && ratio <= G.chargeMarks[0]) { G.chargeMarks.shift(); triggered = true; }
+  if (!triggered) return false;
+  const queue = pickHard(CHARGE_COUNT);
+  const max = queue.reduce((sum, p) => sum + promptSeconds(p.text), 0) * DIFFS[G.mode].chargeTime;
+  G.charge = { queue, done: 0, left: max, max };
+  setChargeUI(true);
+  replayClass($("enemySprite"), "shake");
+  setFeedback(`${G.enemy.name} is charging a big attack! Type ${CHARGE_COUNT} hard ${hardKind()}s to stop it.`, "bad");
+  G.prompt = queue[0];
+  showPrompt();
+  return true;
+}
+function afterHit() {
+  if (G.charge) {
+    G.charge.done++;
+    if (G.charge.done >= CHARGE_COUNT) { interruptCharge(); return; }
+    updateChargeLabel();
+    G.prompt = G.charge.queue[G.charge.done];
+    showPrompt();
+    return;
+  }
+  if (maybeStartCharge()) return;
+  newPrompt(!DIFFS[G.mode].showMistakes);
+}
+function interruptCharge() {
+  const bonus = 15 + G.stage * 5;
+  G.enemy.hp = Math.max(0, G.enemy.hp - bonus);
+  G.score += bonus + 25;
+  G.charge = null;
+  setChargeUI(false);
+  replayClass($("enemySprite"), "shake");
+  floatText($("enemySprite"), `Interrupted! ${bonus}`, "crit");
+  setFeedback(`You stopped the charge attack! ${G.enemy.name} took ${bonus} bonus damage.`, "good");
+  updateHud();
+  if (G.enemy.hp <= 0) { G.busy = true; setTimeout(enemyDefeated, 450); return; }
+  newPrompt(false);
+}
+function chargeHits() {
+  const s = SETTINGS[G.grade];
+  const dmg = Math.max(1, Math.round((s.bossHit * 2.2 + (G.stage - 1) * 3) * DIFFS[G.mode].hit));
+  G.playerHp = Math.max(0, G.playerHp - dmg);
+  G.charge = null;
+  setChargeUI(false);
+  pose($("enemySprite"), "attack", 600);
+  pose($("playerSprite"), "hurt", 600);
+  replayClass($("enemySprite"), "lunge-l");
+  replayClass($("playerSprite"), "shake");
+  floatText($("playerSprite"), `-${dmg}`, "hurt");
+  setFeedback(`${G.enemy.name} unleashed its charge attack for ${dmg}!`, "bad");
+  updateHud();
+  if (G.playerHp <= 0) { gameOver(false); return; }
+  newPrompt(false);
+}
+function setChargeUI(on) {
+  $("timerBarWrap").classList.toggle("charge", on);
+  $("enemySprite").classList.toggle("charging", on);
+  if (on) updateChargeLabel();
+  else $("timerLabel").textContent = "Time until enemy attacks";
+}
+function updateChargeLabel() {
+  $("timerLabel").textContent = `Charge attack! Stopped ${G.charge.done} of ${CHARGE_COUNT}`;
+}
+
+/* ---------- Main loop and timers ---------- */
+function updateSessionLabel() {
+  if (!G || G.sessionLeft === null) return;
+  const t = Math.max(0, Math.ceil(G.sessionLeft));
+  const m = Math.floor(t / 60), sec = String(t % 60).padStart(2, "0");
+  $("sessionLabel").textContent = `Time left ${m}:${sec}`;
+  $("sessionLabel").classList.toggle("low", t <= 30);
+}
+
+// Runs every animation frame: counts down the play time, attack timer, and charge timer.
+function loop(now) {
+  const dt = (now - lastFrame) / 1000;
+  lastFrame = now;
+  if (G && !G.paused && !G.over && G.sessionLeft !== null) {
+    G.sessionLeft -= dt;
+    updateSessionLabel();
+    if (G.sessionLeft <= 0) gameOver(true);
+  }
+  if (G && !G.paused && !G.busy && !G.over) {
+    if (G.charge) {
+      G.charge.left -= dt;
+      if (G.charge.left <= 0) chargeHits();
+    } else {
+      G.timeLeft -= dt;
+      if (G.timeLeft <= 0) enemyAttacks();
+    }
+  }
+  if (G) $("timerBar").style.width = (G.charge
+    ? Math.max(0, G.charge.left / G.charge.max * 100)
+    : Math.max(0, (G.timeLeft / G.timeMax) * 100)) + "%";
+  rafId = requestAnimationFrame(loop);
+}
+
+/* ---------- HUD and stats ---------- */
+function updateHud() {
+  const stageSmall = G.isBoss ? "Boss fight" : `Enemy ${G.enemyIndex + 1} of ${ENEMIES_PER_STAGE}`;
+  $("stageLabel").innerHTML = "";
+  $("stageLabel").append(document.createTextNode(`Stage ${G.stage} `));
+  const sm = document.createElement("small"); sm.textContent = stageSmall;
+  $("stageLabel").appendChild(sm);
+  $("scoreLabel").textContent = `Score ${G.score}`;
+  $("playerHp").style.width = (G.playerHp / PLAYER_MAX_HP * 100) + "%";
+  $("playerHpText").textContent = `${G.playerHp} / ${PLAYER_MAX_HP}`;
+  if (G.enemy) {
+    $("enemyHp").style.width = (G.enemy.hp / G.enemy.maxHp * 100) + "%";
+    $("enemyHpText").textContent = `${G.enemy.hp} / ${G.enemy.maxHp}`;
+  }
+}
+
+// Standard WPM: 5 characters = 1 word, counting only time spent typing prompts.
+function wpm() {
+  const mins = G.typingMs / 60000;
+  return mins > 0 ? Math.round((G.charsDone / 5) / mins) : 0;
+}
+function accuracy() {
+  const total = G.keysOk + G.keysBad;
+  return total ? Math.round(G.keysOk / total * 100) : 100;
+}
+function updateStats() {
+  $("wpmLabel").textContent = wpm();
+  $("accLabel").textContent = accuracy() + "%";
+  $("critLabel").textContent = G.crits;
+}
+
+function statsGrid() {
+  return `<div class="grid">
+    <div><b>${G.score}</b>Score</div>
+    <div><b>${G.stage}</b>Stage reached</div>
+    <div><b>${wpm()}</b>Words per minute</div>
+    <div><b>${accuracy()}%</b>Accuracy</div>
+  </div>`;
+}
+
+/* ---------- Pop-up screens: stage cleared, game over, pause ---------- */
+function showOverlay(html) {
+  $("panel").innerHTML = html;
+  $("overlay").classList.remove("hidden");
+  const b = $("panel").querySelector("button");
+  if (b) b.focus();
+}
+function hideOverlay() { $("overlay").classList.add("hidden"); }
+
+function stageCleared() {
+  G.paused = true;
+  pose($("playerSprite"), "win");
+  const heal = Math.min(DIFFS[G.mode].heal, PLAYER_MAX_HP - G.playerHp);
+  showOverlay(`
+    <h2>Stage ${G.stage} cleared!</h2>
+    <p>You beat ${G.enemy.name}. You recover ${heal} health before the next stage, and enemies get a little faster.</p>
+    ${statsGrid()}
+    <div class="btns"><button class="primary" id="nextStage">Start stage ${G.stage + 1}</button></div>`);
+  $("nextStage").onclick = () => {
+    hideOverlay();
+    pose($("playerSprite"), "idle");
+    G.playerHp += heal;
+    G.stage++; G.enemyIndex = 0; G.busy = false; G.paused = false;
+    spawnEnemy();
+    if (heal > 0) floatText($("playerSprite"), `+${heal}`, "heal");
+    $("typer").focus();
+  };
+}
+
+function gameOver(timeUp) {
+  if (G.over) return;
+  G.over = true;
+  pose($("playerSprite"), timeUp ? "win" : "down");
+  const prev = loadBest(G.grade);
+  const isBest = G.score > 0 && (!prev || G.score > prev.score);
+  const record = { score: G.score, stage: G.stage, name: "" };
+  if (isBest) saveBest(G.grade, record);
+  const prevText = prev ? `The best score is ${prev.score} points${prev.name ? " by " + esc(prev.name) : ""}. Keep practicing!` : "Keep practicing!";
+  const nameBox = isBest ? `
+    <div class="name-entry" id="nameEntry">
+      <label for="bestName">Add your name to the high score</label>
+      <div class="name-row">
+        <input id="bestName" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Your name">
+        <button id="saveName" type="button">Save name</button>
+      </div>
+    </div>` : "";
+  showOverlay(`
+    <h2>${timeUp ? "Time’s up!" : "Game over"}</h2>
+    <p>${timeUp ? "Great practice session. " : ""}${isBest ? "That’s a new high score for this grade, mode, and play time!" : prevText}</p>
+    ${statsGrid()}
+    ${nameBox}
+    <div class="btns">
+      <button class="primary" id="again">Play again</button>
+      <button id="menu">Change grade</button>
+    </div>`);
+  $("again").onclick = () => { saveTypedName(); hideOverlay(); startGame(G.grade); };
+  $("menu").onclick = () => { saveTypedName(); goMenu(); };
+  function saveTypedName() {
+    const input = $("bestName");
+    if (!isBest || !input) return;
+    const name = input.value.trim().slice(0, 16);
+    if (!name) return;
+    record.name = name;
+    saveBest(G.grade, record);
+  }
+  if (isBest) {
+    const save = () => {
+      saveTypedName();
+      if (!record.name) { $("bestName").focus(); return; }
+      const box = $("nameEntry");
+      box.textContent = `Saved! ${record.name} holds the high score.`;
+      box.classList.add("saved");
+      $("again").focus();
+    };
+    $("saveName").onclick = save;
+    $("bestName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); save(); } });
+    $("bestName").focus();
+  }
+}
+
+function goMenu() {
+  hideOverlay();
+  cancelAnimationFrame(rafId);
+  G = null;
+  $("game").classList.add("hidden");
+  $("start").classList.remove("hidden");
+  showBests();
+}
+
+function togglePause() {
+  if (!G || G.over || G.busy) return;
+  if (!G.paused) {
+    G.paused = true;
+    G.pauseAt = performance.now();
+    showOverlay(`
+      <h2>Paused</h2>
+      <p>The timer is stopped. Take a breath!</p>
+      <div class="btns">
+        <button class="primary" id="resume">Keep playing</button>
+        <button id="quit">Quit to menu</button>
+      </div>`);
+    $("resume").onclick = togglePause;
+    $("quit").onclick = goMenu;
+  } else {
+    G.paused = false;
+    G.promptStart += performance.now() - G.pauseAt; // paused time doesn’t count toward WPM
+    hideOverlay();
+    $("typer").focus();
+  }
+}
+
+/* =========================================================
+   MENU SETUP AND EVENT LISTENERS
+   Restores the last mode and play time, then wires up buttons and keys.
+   ========================================================= */
+function setMode(m) {
+  difficulty = m;
+  try { localStorage.setItem("typingQuestMode", m); } catch (e) {}
+  document.querySelectorAll(".mode-btn").forEach(b => b.setAttribute("aria-pressed", b.dataset.mode === m ? "true" : "false"));
+  showBests();
+}
+document.querySelectorAll(".mode-btn").forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+let sessionMinutes = 10;
+try { const v = localStorage.getItem("typingQuestSession"); if (v !== null && !isNaN(Number(v))) sessionMinutes = Number(v); } catch (e) {}
+if (![...$("sessionSel").options].some(o => Number(o.value) === sessionMinutes)) sessionMinutes = 10;
+$("sessionSel").value = String(sessionMinutes);
+$("sessionSel").addEventListener("change", e => {
+  sessionMinutes = Number(e.target.value);
+  try { localStorage.setItem("typingQuestSession", String(sessionMinutes)); } catch (err) {}
+  showBests();
+});
+setMode(difficulty);
+document.querySelectorAll(".grade-btn").forEach(b => b.addEventListener("click", () => startGame(Number(b.dataset.grade))));
+$("typer").addEventListener("input", onType);
+$("typer").addEventListener("paste", e => e.preventDefault());
+$("typer").addEventListener("drop", e => e.preventDefault());
+$("pauseBtn").addEventListener("click", togglePause);
+$("arena").addEventListener("click", () => $("typer").focus());
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && G && !G.over) { e.preventDefault(); togglePause(); }
+});
+showBests();
+</script>
+</body>
+</html>
